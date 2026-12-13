@@ -1,0 +1,1136 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>A–Z Şampiyon Turu</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: an alphabet ledger. "Next up" card and score on top, a sticky A–Z rail, then one row per letter: a big letterform that fills as the letter is cleared, beside its portraits. */
+:root{
+  --bg:#EDF0F4; --surface:#FFFFFF; --ink:#121A24; --muted:#5A6676; --line:#D3DAE3; --glyph-empty:#CDD5E0;
+  --accent:#2B4EDB; --accent-ink:#FFFFFF; --accent-soft:#E0E6FC;
+  --win:#17804F; --loss:#C0392F; --on-sem:#FFFFFF; --warn:#B7791F;
+  --font-display:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --font-body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B1016; --surface:#131A23; --ink:#E4EAF1; --muted:#8A98A9; --line:#232E3B; --glyph-empty:#1E2833;
+    --accent:#7B93FF; --accent-ink:#0B1016; --accent-soft:#1C2550;
+    --win:#45C98B; --loss:#FF7A6F; --on-sem:#0B1016; --warn:#E2B34A; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B1016; --surface:#131A23; --ink:#E4EAF1; --muted:#8A98A9; --line:#232E3B; --glyph-empty:#1E2833;
+  --accent:#7B93FF; --accent-ink:#0B1016; --accent-soft:#1C2550;
+  --win:#45C98B; --loss:#FF7A6F; --on-sem:#0B1016; --warn:#E2B34A; color-scheme:dark;
+}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font-body)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 40px;display:flex;flex-direction:column;gap:20px}
+
+/* header */
+.top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px 20px}
+.eyebrow,.label{margin:0;font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.eyebrow{margin-bottom:6px}
+h1{margin:0;font:800 clamp(2.3rem,5.5vw,3.7rem)/.92 var(--font-display);letter-spacing:.005em;text-wrap:balance}
+.save{display:inline-flex;align-items:center;gap:8px;margin:0;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font-size:.8125rem}
+.save .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.save[data-state="cloud"] .dot{background:var(--win)}
+.save[data-state="stale"] .dot{background:var(--warn)}
+.save[data-state="error"] .dot{background:var(--loss)}
+
+/* portraits from one sprite sheet (16 x 11 tiles); slightly zoomed to crop the baked-in rim */
+.pt{--s:64px;--t:calc(var(--s)*1.08);display:block;flex:none;width:var(--s);height:var(--s);border-radius:10px;background-color:var(--line);background-image:url("assets/sampiyonlar.webp");background-repeat:no-repeat;background-size:calc(var(--t)*16) calc(var(--t)*11);background-position:calc(var(--c,0)*var(--t)*-1 - var(--s)*.04) calc(var(--r,0)*var(--t)*-1 - var(--s)*.04)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;min-width:0}
+.next{display:flex;flex-direction:column;gap:18px}
+.next .label b{color:var(--accent);font-weight:700}
+.next-body{display:flex;gap:22px;align-items:center;min-width:0}
+.next-body .pt{--s:118px;border-radius:16px;outline:2px solid var(--accent);outline-offset:4px;cursor:pointer}
+.next-meta{min-width:0}
+#nextName{margin:0;font:800 clamp(2.4rem,6vw,3.6rem)/.9 var(--font-display);overflow-wrap:anywhere;cursor:pointer}
+.sub{margin:6px 0 0;color:var(--muted)}
+.roles{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}
+.roles li{font-size:.75rem;font-weight:600;padding:2px 9px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:.95rem;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.win{background:var(--win);border-color:var(--win);color:var(--on-sem)}
+.btn.loss{background:var(--loss);border-color:var(--loss);color:var(--on-sem)}
+.btn.win:hover,.btn.loss:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.undo{margin:0;font-size:.875rem;color:var(--muted)}
+.link{background:none;border:0;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.link.danger{color:var(--loss)}
+.done-msg h2{margin:0;font:800 clamp(2.4rem,6vw,3.6rem)/.9 var(--font-display)}
+.done-msg p{margin:8px 0 0;color:var(--muted)}
+
+.score{display:flex;flex-direction:column;gap:16px}
+.score-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.big{margin:0;font:800 4.4rem/.82 var(--font-display);font-variant-numeric:tabular-nums}
+.big .of{font-size:1.6rem;font-weight:700;color:var(--muted);margin-left:6px}
+.pct{margin:0;font:700 1.7rem/1 var(--font-display);color:var(--accent);font-variant-numeric:tabular-nums}
+.bar{position:relative;height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar-fill{height:100%;width:0;background:var(--accent);transition:width .45s ease}
+.tick{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--surface)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0}
+.stats dt{font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stats dd{margin:2px 0 0;font:700 1.65rem/1.1 var(--font-display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats .w{color:var(--win)} .stats .l{color:var(--loss)}
+.recent{display:flex;flex-direction:column;gap:8px}
+.recent ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.recent li button{display:flex;align-items:center;gap:7px;padding:3px 10px 3px 3px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:.8125rem;font-weight:500;cursor:pointer}
+.recent .pt{--s:26px;border-radius:50%}
+.res{font-weight:700}
+.res[data-r="W"]{color:var(--win)} .res[data-r="L"]{color:var(--loss)}
+.recent .none{margin:0;color:var(--muted);font-size:.875rem}
+
+/* sticky A–Z rail */
+.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.letters{display:grid;grid-template-columns:repeat(26,minmax(32px,1fr));gap:4px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+.rl{position:relative;height:40px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--muted);font:700 1.15rem/1 var(--font-display);cursor:pointer;overflow:hidden}
+.rl::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--p,0%);background:var(--accent)}
+.rl:hover{color:var(--ink)}
+.rl.cur{border-color:var(--accent);color:var(--ink);box-shadow:inset 0 0 0 1px var(--accent)}
+.rl.full{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.search{flex:1 1 220px;min-width:0}
+#ara{width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit}
+#ara::placeholder{color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{padding:10px 14px;font-weight:600;font-size:.875rem;color:var(--muted);cursor:pointer;white-space:nowrap}
+.seg label span{font-variant-numeric:tabular-nums;opacity:.75;margin-left:4px}
+.seg input:checked+label{background:var(--ink);color:var(--bg)}
+.seg input:focus-visible+label{outline:2px solid var(--accent);outline-offset:-3px}
+
+/* ledger */
+.row{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:20px;padding-block:22px;border-bottom:1px solid var(--line);scroll-margin-top:calc(env(safe-area-inset-top,0px) + var(--rail-h,130px) + 8px)}
+.row-head{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--rail-h,130px) + 16px);align-self:start;display:flex;flex-direction:column;gap:8px}
+.glyph{display:block;font:800 7rem/.8 var(--font-display);padding-top:.06em;background:linear-gradient(to top,var(--accent) 0 var(--p,0%),var(--glyph-empty) var(--p,0%) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.count{font-size:.8125rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.row.full .count{color:var(--accent)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px 8px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:8px 4px 6px;border:1px solid transparent;border-radius:12px;background:none;cursor:pointer;min-width:0}
+.tile:hover{background:var(--surface);border-color:var(--line)}
+.tile .pt{filter:grayscale(1);opacity:.5;transition:filter .3s,opacity .3s}
+.tile:hover .pt{opacity:.8}
+.tile.done .pt{filter:none;opacity:1}
+.nm{max-width:100%;font-size:.8125rem;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.done .nm{color:var(--ink)}
+.badge{position:absolute;top:2px;left:calc(50% + 22px);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 .8rem/1 var(--font-display);color:var(--on-sem);box-shadow:0 0 0 2px var(--bg)}
+.badge:empty{display:none}
+.tile[data-r="W"] .badge{background:var(--win)}
+.tile[data-r="L"] .badge{background:var(--loss)}
+.tile.next .pt{filter:none;opacity:1;outline:2px solid var(--accent);outline-offset:3px}
+.tile.next .nm{color:var(--accent);font-weight:700}
+@media (prefers-reduced-motion:no-preference){
+  .tile.next .pt{animation:ring 2.2s ease-in-out infinite}
+  @keyframes ring{50%{outline-offset:6px}}
+}
+.empty{margin:0;padding:40px 0;text-align:center;color:var(--muted)}
+footer{padding-top:8px;font-size:.8rem;color:var(--muted);max-width:75ch}
+footer p{margin:0 0 6px}
+
+/* dialog */
+dialog{width:min(460px,calc(100% - 32px));padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(6,10,16,.55)}
+.dlg{display:flex;flex-direction:column;gap:16px;padding:22px}
+.d-head{display:flex;gap:16px;align-items:center}
+.d-head .pt{--s:84px;border-radius:14px}
+.d-head h3{margin:0;font:800 2.3rem/.9 var(--font-display);overflow-wrap:anywhere}
+.d-head > div{flex:1;min-width:0}
+.x{align-self:flex-start;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:none;font-size:1.2rem;line-height:1;cursor:pointer;color:var(--muted)}
+.d-status{margin:0;font-size:.9rem;font-weight:600;color:var(--muted)}
+.d-status[data-r="W"]{color:var(--win)} .d-status[data-r="L"]{color:var(--loss)}
+.d-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn[aria-pressed="true"]{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)}
+.field{display:flex;flex-direction:column;gap:6px}
+#dNote{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;resize:vertical;min-height:64px}
+.d-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+
+/* backup / transfer */
+.bk{display:flex;flex-direction:column;gap:14px;scroll-margin-top:calc(env(safe-area-inset-top,0px) + var(--rail-h,130px) + 12px)}
+.bk h2{margin:0;font:800 1.9rem/1 var(--font-display)}
+.bk p{margin:0;color:var(--muted);max-width:75ch}
+.bk .warn{color:var(--warn);font-weight:600}
+.bk-imp{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px dashed var(--line);border-radius:12px;background:var(--bg)}
+#impText{width:100%;min-height:110px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:13px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical}
+.bk-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chk{display:inline-flex;gap:8px;align-items:center;font-size:.875rem;color:var(--muted);cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+#impMsg{font-weight:600}
+#impMsg[data-ok="1"]{color:var(--win)} #impMsg[data-ok="0"]{color:var(--loss)}
+.bk-imp p{color:var(--ink)}
+.steps{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:8px;max-width:75ch}
+.steps code{padding:1px 6px;border-radius:6px;background:var(--surface);border:1px solid var(--line);font:13px ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+label.btn{display:inline-flex;align-items:center}
+.sr:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
+#recMsg{font-weight:600}
+#recMsg[data-ok="1"]{color:var(--win)} #recMsg[data-ok="0"]{color:var(--loss)}
+#expText{width:100%;min-height:90px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace}
+
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;max-width:calc(100% - 32px);padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:.875rem;font-weight:500;box-shadow:0 6px 24px rgba(0,0,0,.2)}
+
+@media (max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){
+  .row{grid-template-columns:minmax(0,1fr);gap:10px;padding-block:18px}
+  .row-head{position:static;flex-direction:row;align-items:flex-end;gap:12px}
+  .glyph{font-size:4rem}
+  .count{padding-bottom:4px}
+  .tiles{grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px 4px}
+  .tile .pt{--s:54px}
+  .badge{left:calc(50% + 16px);width:20px;height:20px}
+  .next-body{gap:16px}
+  .next-body .pt{--s:88px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .big{font-size:3.6rem}
+  .card{padding:18px}
+}
+</style>
+
+<div class="wrap" lang="tr">
+  <header class="top">
+    <div>
+      <p class="eyebrow">League of Legends · Yama 16.23 · <span id="totalTop">173</span> şampiyon</p>
+      <h1>A'dan Z'ye Şampiyon Turu</h1>
+    </div>
+    <p class="save" id="save" data-state="loading"><span class="dot"></span><span id="saveText">Kayıt yükleniyor…</span></p>
+  </header>
+
+  <section class="hero" aria-label="Durum">
+    <article class="card next" id="next">
+      <p class="label" id="nextLabel">Sıradaki</p>
+      <div class="next-body" id="nextBody">
+        <span class="pt" id="nextPt" role="img" aria-label="Aatrox"></span>
+        <div class="next-meta">
+          <h2 id="nextName">Aatrox</h2>
+          <p class="sub" id="nextTitle"></p>
+          <ul class="roles" id="nextRoles"></ul>
+        </div>
+      </div>
+      <div class="actions" id="nextActions">
+        <button type="button" class="btn win" id="btnWin">Kazandım</button>
+        <button type="button" class="btn loss" id="btnLoss">Kaybettim</button>
+        <button type="button" class="btn ghost" id="btnNote">Not ekle</button>
+      </div>
+      <div class="done-msg" id="doneMsg" hidden>
+        <h2>Tur tamamlandı</h2>
+        <p id="doneText"></p>
+      </div>
+      <p class="undo" id="undo" hidden><span id="undoText"></span> · <button type="button" class="link" id="btnUndo">Geri al</button></p>
+    </article>
+
+    <article class="card score">
+      <div class="score-head">
+        <p class="big"><span id="doneN">0</span><span class="of">/ <span id="totalN">173</span></span></p>
+        <p class="pct" id="pct">%0</p>
+      </div>
+      <div class="bar" id="bar" role="progressbar" aria-label="Tamamlanan şampiyonlar" aria-valuemin="0" aria-valuemax="173" aria-valuenow="0"><div class="bar-fill" id="barFill"></div></div>
+      <dl class="stats">
+        <div><dt>Galibiyet</dt><dd class="w" id="wN">0</dd></div>
+        <div><dt>Mağlubiyet</dt><dd class="l" id="lN">0</dd></div>
+        <div><dt>Kazanma oranı</dt><dd id="wr">–</dd></div>
+        <div><dt>Seri</dt><dd id="streak">–</dd></div>
+      </dl>
+      <div class="recent">
+        <p class="label">Son oynananlar</p>
+        <ol id="recent"></ol>
+        <p class="none" id="recentNone">İlk maçını kaydettiğinde burada görünür.</p>
+      </div>
+    </article>
+  </section>
+
+  <nav class="rail" id="rail" aria-label="Harfler ve filtre">
+    <div class="letters" id="letters"></div>
+    <div class="tools">
+      <div class="search"><label class="sr" for="ara">Şampiyon ara</label><input id="ara" type="search" placeholder="Şampiyon ara (ad ya da unvan)" autocomplete="off" spellcheck="false"></div>
+      <div class="seg" role="radiogroup" aria-label="Göster">
+        <input type="radio" name="filtre" id="fAll" value="all" checked><label for="fAll">Tümü</label>
+        <input type="radio" name="filtre" id="fLeft" value="left"><label for="fLeft">Kalan<span id="cLeft">173</span></label>
+        <input type="radio" name="filtre" id="fDone" value="done"><label for="fDone">Oynanan<span id="cDone">0</span></label>
+      </div>
+    </div>
+  </nav>
+
+  <main id="ledger"></main>
+  <p class="empty" id="empty" hidden></p>
+
+  <section class="card bk" id="yedek" aria-labelledby="bkTitle">
+    <h2 id="bkTitle">Yedek ve aktarma</h2>
+    <p id="bkInfo">İlerlemeni bir yedek olarak saklayabilir ya da eski sitedeki kayıtlarını buraya aktarabilirsin. Aktarma mevcut kayıtlarını silmez; yalnızca eksik olanları ekler.</p>
+    <div class="bk-row">
+      <button type="button" class="btn" id="btnDl" hidden>Yedeği indir</button>
+      <button type="button" class="btn" id="btnCopy">Yedeği kopyala</button>
+      <button type="button" class="btn ghost" id="btnImpOpen" aria-expanded="false" aria-controls="imp">Yedekten yükle</button>
+      <button type="button" class="btn ghost" id="btnRecOpen" aria-expanded="false" aria-controls="rec">Eski siteyi açamıyorum</button>
+    </div>
+    <div class="bk-imp" id="rec" hidden>
+      <p class="label">Tarayıcı dosyalarından kurtar</p>
+      <p>Eski sitedeki ilerlemen, siteyi açtığın tarayıcının bilgisayarındaki klasöründe hâlâ duruyor. Bu sayfa o klasörü yalnızca senin bilgisayarında okur, A–Z kayıtları dışında hiçbir şeye bakmaz ve hiçbir yere göndermez.</p>
+      <ol class="steps">
+        <li>Eski siteyi hangi tarayıcıda açtıysan onun adres çubuğuna <code>chrome://version</code> yaz (Edge'de <code>edge://version</code>, Opera ve Opera GX'te <code>opera://about</code>, Brave'de <code>brave://version</code>). <b>Profil Yolu</b> satırındaki adresi kopyala.</li>
+        <li>Dosya Gezgini'nin adres çubuğuna o adresi yapıştırıp Enter'a bas. <b>Local Storage</b> klasörüne gir, içindeki <b>leveldb</b> klasörünü kopyalayıp Masaüstüne yapıştır. Bir dosya kopyalanmazsa “Atla” de; çoğu kopyalanmazsa tarayıcıyı tamamen kapatıp tekrar dene.</li>
+        <li>Aşağıdan Masaüstündeki <b>leveldb</b> klasörünü seç. Tarayıcı “dosyalar yüklensin mi” diye sorarsa onayla; dosyalar bilgisayarından çıkmaz.</li>
+      </ol>
+      <div class="bk-row">
+        <input type="file" id="recDir" class="sr" webkitdirectory multiple><label class="btn win" for="recDir">leveldb klasörünü seç</label>
+        <input type="file" id="recFiles" class="sr" multiple><label class="link" for="recFiles">ya da klasördeki dosyaları seç</label>
+      </div>
+      <p id="recMsg" role="status" aria-live="polite"></p>
+    </div>
+    <textarea id="expText" readonly hidden aria-label="Yedek metni"></textarea>
+    <div class="bk-imp" id="imp" hidden>
+      <label class="label" for="impText">Yedek metnini buraya yapıştır ya da dosya seç</label>
+      <textarea id="impText" spellcheck="false" placeholder='{"Aatrox":{"r":"W","at":1764000000000,"note":""}, …}'></textarea>
+      <div class="bk-row">
+        <input type="file" id="impFile" accept=".json,.txt,application/json,text/plain" aria-label="Yedek dosyası seç">
+        <label class="chk"><input type="checkbox" id="impOver"> Aynı şampiyon iki tarafta da varsa yedektekini kullan</label>
+      </div>
+      <div class="bk-row">
+        <button type="button" class="btn win" id="btnImp">Kayıtları aktar</button>
+        <span id="impMsg" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Bir şampiyona tıklayarak sonucu değiştirebilir, not ekleyebilir ya da kaydı silebilirsin. Sıradaki şampiyon, alfabede henüz oynamadığın ilk şampiyondur.</p>
+    <p>Şampiyon listesi ve görseller Data Dragon yama 16.23.1'den alındı. Her ziyaretçi kendi turunu tutar ve ilerlemesi yalnızca kendisine görünür. Hesabına kayıt yapamayan ziyaretçilerin ilerlemesi kendi tarayıcılarında saklanır. Bu sayfa Riot Games ile bağlantılı değildir; League of Legends ve şampiyon görselleri Riot Games'e aittir.</p>
+  </footer>
+</div>
+
+<dialog id="dlg" aria-labelledby="dName">
+  <div class="dlg" lang="tr">
+    <div class="d-head">
+      <span class="pt" id="dPt"></span>
+      <div>
+        <h3 id="dName"></h3>
+        <p class="sub" id="dTitle"></p>
+        <ul class="roles" id="dRoles"></ul>
+      </div>
+      <button type="button" class="x" id="dClose" aria-label="Kapat">×</button>
+    </div>
+    <p class="d-status" id="dStatus"></p>
+    <div class="d-actions">
+      <button type="button" class="btn win" id="dWin">Kazandım</button>
+      <button type="button" class="btn loss" id="dLoss">Kaybettim</button>
+    </div>
+    <div class="field">
+      <label class="label" for="dNote">Not</label>
+      <textarea id="dNote" rows="2" maxlength="500" placeholder="ör. 8/3/12, orta koridor, ilk denemede"></textarea>
+    </div>
+    <div class="d-foot">
+      <button type="button" class="link danger" id="dClear">Oynanmadı olarak işaretle</button>
+      <button type="button" class="btn" id="dSave">Notu kaydet</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(() => {
+"use strict";
+document.documentElement.lang = "tr";
+const DATA = {"v":"16.23.1","cols":16,"rows":11,"tile":120,"list":[{"k":"Aatrox","n":"Aatrox","t":"Darkin Kılıcı","r":["Fighter"],"i":0},
+{"k":"Ahri","n":"Ahri","t":"Dokuz Kuyruklu Tilki","r":["Mage","Assassin"],"i":1},
+{"k":"Akali","n":"Akali","t":"Efendisiz Suikastçı","r":["Assassin"],"i":2},
+{"k":"Akshan","n":"Akshan","t":"Efendisiz Muhafız","r":["Marksman","Assassin"],"i":3},
+{"k":"Alistar","n":"Alistar","t":"Minotor","r":["Tank","Support"],"i":4},
+{"k":"Ambessa","n":"Ambessa","t":"Savaş Maderşahı","r":["Fighter","Assassin"],"i":5},
+{"k":"Amumu","n":"Amumu","t":"Hüzünlü Mumya","r":["Tank","Support"],"i":6},
+{"k":"Anivia","n":"Anivia","t":"Buz Ankası","r":["Mage"],"i":7},
+{"k":"Annie","n":"Annie","t":"Şeytan Çekici","r":["Mage","Support"],"i":8},
+{"k":"Aphelios","n":"Aphelios","t":"İtikatın Silahı","r":["Marksman"],"i":9},
+{"k":"Ashe","n":"Ashe","t":"Ayaz Okçu","r":["Marksman","Support"],"i":10},
+{"k":"AurelionSol","n":"Aurelion Sol","t":"Yıldızların Hâkimi","r":["Mage"],"i":11},
+{"k":"Aurora","n":"Aurora","t":"Dünyalar Arasındaki Cadı","r":["Mage","Assassin"],"i":12},
+{"k":"Azir","n":"Azir","t":"Kumların İmparatoru","r":["Mage","Marksman"],"i":13},
+{"k":"Bard","n":"Bard","t":"Kozmik Koruyucu","r":["Support","Mage"],"i":14},
+{"k":"Belveth","n":"Bel'Veth","t":"Hiçlik'in İmparatoriçesi","r":["Fighter"],"i":15},
+{"k":"Blitzcrank","n":"Blitzcrank","t":"Büyük Buharlı Golem","r":["Tank","Support"],"i":16},
+{"k":"Brand","n":"Brand","t":"İntikam Ateşi","r":["Mage","Support"],"i":17},
+{"k":"Braum","n":"Braum","t":"Freljord'un Yüreği","r":["Tank","Support"],"i":18},
+{"k":"Briar","n":"Briar","t":"Bastırılmış Açlık","r":["Fighter","Assassin"],"i":19},
+{"k":"Caitlyn","n":"Caitlyn","t":"Piltover Şerifi","r":["Marksman"],"i":20},
+{"k":"Camille","n":"Camille","t":"Çelik Gölge","r":["Fighter","Assassin"],"i":21},
+{"k":"Cassiopeia","n":"Cassiopeia","t":"Yılanın Şefkati","r":["Mage"],"i":22},
+{"k":"Chogath","n":"Cho'Gath","t":"Hiçlik'in Dehşeti","r":["Tank","Mage"],"i":23},
+{"k":"Corki","n":"Corki","t":"Gözüpek Bombacı","r":["Marksman","Mage"],"i":24},
+{"k":"Darius","n":"Darius","t":"Noxus'un Eli","r":["Fighter","Tank"],"i":25},
+{"k":"Diana","n":"Diana","t":"Ay'ın Hiddeti","r":["Fighter","Assassin"],"i":26},
+{"k":"Draven","n":"Draven","t":"Görkemli Cellat","r":["Marksman"],"i":27},
+{"k":"DrMundo","n":"Dr. Mundo","t":"Zaun'un Delisi","r":["Tank","Fighter"],"i":28},
+{"k":"Ekko","n":"Ekko","t":"Zamanı Kıran Çocuk","r":["Assassin","Mage"],"i":29},
+{"k":"Elise","n":"Elise","t":"Örümcek Kraliçe","r":["Assassin","Mage"],"i":30},
+{"k":"Evelynn","n":"Evelynn","t":"Azabın Kucağı","r":["Assassin","Mage"],"i":31},
+{"k":"Ezreal","n":"Ezreal","t":"Dahi Kâşif","r":["Marksman","Mage"],"i":32},
+{"k":"Fiddlesticks","n":"Fiddlesticks","t":"Kadim Dehşet","r":["Mage","Support"],"i":33},
+{"k":"Fiora","n":"Fiora","t":"Büyük Düellocu","r":["Fighter","Assassin"],"i":34},
+{"k":"Fizz","n":"Fizz","t":"Dalgaların Dümencisi","r":["Assassin","Fighter"],"i":35},
+{"k":"Galio","n":"Galio","t":"Heybetli Muhafız","r":["Tank","Mage"],"i":36},
+{"k":"Gangplank","n":"Gangplank","t":"Okyanus Şeytanı","r":["Fighter"],"i":37},
+{"k":"Garen","n":"Garen","t":"Demacia'nın Kudreti","r":["Fighter","Tank"],"i":38},
+{"k":"Gnar","n":"Gnar","t":"Kayıp Halka","r":["Fighter","Tank"],"i":39},
+{"k":"Gragas","n":"Gragas","t":"Kavgacı Ayyaş","r":["Fighter","Mage"],"i":40},
+{"k":"Graves","n":"Graves","t":"Kanun Kaçağı","r":["Marksman"],"i":41},
+{"k":"Gwen","n":"Gwen","t":"Kutlu Terzi","r":["Fighter"],"i":42},
+{"k":"Hecarim","n":"Hecarim","t":"Savaşın Gölgesi","r":["Fighter","Tank"],"i":43},
+{"k":"Heimerdinger","n":"Heimerdinger","t":"Saygın Mucit","r":["Mage","Support"],"i":44},
+{"k":"Hwei","n":"Hwei","t":"Vizyoner","r":["Mage","Support"],"i":45},
+{"k":"Illaoi","n":"Illaoi","t":"Ruhani Rehber","r":["Fighter","Tank"],"i":46},
+{"k":"Irelia","n":"Irelia","t":"Bıçakların Dansı","r":["Fighter","Assassin"],"i":47},
+{"k":"Ivern","n":"Ivern","t":"Doğasever Baba","r":["Support","Mage"],"i":48},
+{"k":"Janna","n":"Janna","t":"Fırtınanın Hiddeti","r":["Support","Mage"],"i":49},
+{"k":"JarvanIV","n":"Jarvan IV","t":"Demacia'nın Simgesi","r":["Fighter","Tank"],"i":50},
+{"k":"Jax","n":"Jax","t":"Silah Ustası","r":["Fighter"],"i":51},
+{"k":"Jayce","n":"Jayce","t":"Yarınların Koruyucusu","r":["Fighter","Marksman"],"i":52},
+{"k":"Jhin","n":"Jhin","t":"Virtüöz","r":["Marksman","Mage"],"i":53},
+{"k":"Jinx","n":"Jinx","t":"Delifişek","r":["Marksman"],"i":54},
+{"k":"Kaisa","n":"Kai'Sa","t":"Hiçlik'in Kızı","r":["Marksman","Mage"],"i":55},
+{"k":"Kalista","n":"Kalista","t":"İntikam Mızrağı","r":["Marksman"],"i":56},
+{"k":"Karma","n":"Karma","t":"Bilgelik Ateşi","r":["Mage","Support"],"i":57},
+{"k":"Karthus","n":"Karthus","t":"Ölümşakıyan","r":["Mage"],"i":58},
+{"k":"Kassadin","n":"Kassadin","t":"Hiçlik Gezgini","r":["Assassin","Mage"],"i":59},
+{"k":"Katarina","n":"Katarina","t":"Sinsi Bıçak","r":["Assassin","Mage"],"i":60},
+{"k":"Kayle","n":"Kayle","t":"Adaletin Kılıcı","r":["Marksman","Mage"],"i":61},
+{"k":"Kayn","n":"Kayn","t":"Gölge Cellat","r":["Fighter","Assassin"],"i":62},
+{"k":"Kennen","n":"Kennen","t":"Fırtınanın Kalbi","r":["Mage"],"i":63},
+{"k":"Khazix","n":"Kha'Zix","t":"Hiçlik Yağmacısı","r":["Assassin"],"i":64},
+{"k":"Kindred","n":"Kindred","t":"Madalyonun İki Yüzü","r":["Marksman"],"i":65},
+{"k":"Kled","n":"Kled","t":"Deli Bozuk Süvari","r":["Fighter"],"i":66},
+{"k":"KogMaw","n":"Kog'Maw","t":"Cehennemin Dişleri","r":["Marksman","Mage"],"i":67},
+{"k":"KSante","n":"K'Sante","t":"Nazumah'nın Gururu","r":["Tank","Fighter"],"i":68},
+{"k":"Leblanc","n":"LeBlanc","t":"Hilekâr","r":["Assassin","Mage"],"i":69},
+{"k":"LeeSin","n":"Lee Sin","t":"Kör Keşiş","r":["Fighter","Assassin"],"i":70},
+{"k":"Leona","n":"Leona","t":"Seher Işığı","r":["Tank","Support"],"i":71},
+{"k":"Lillia","n":"Lillia","t":"Narin Gonca","r":["Fighter","Mage"],"i":72},
+{"k":"Lissandra","n":"Lissandra","t":"Buz Cadısı","r":["Mage"],"i":73},
+{"k":"Locke","n":"Locke","t":"Kefaretin Külleri","r":["Assassin","Mage"],"i":74},
+{"k":"Lucian","n":"Lucian","t":"İnfazcı","r":["Marksman","Assassin"],"i":75},
+{"k":"Lulu","n":"Lulu","t":"Peri Sihirbaz","r":["Support","Mage"],"i":76},
+{"k":"Lux","n":"Lux","t":"Işık Leydisi","r":["Mage","Support"],"i":77},
+{"k":"Malphite","n":"Malphite","t":"Yektaş'tan Kopan Parça","r":["Tank","Mage"],"i":78},
+{"k":"Malzahar","n":"Malzahar","t":"Hiçlik'in Habercisi","r":["Mage"],"i":79},
+{"k":"Maokai","n":"Maokai","t":"Çarpık Treant","r":["Tank","Support"],"i":80},
+{"k":"MasterYi","n":"Master Yi","t":"Wuju Üstadı","r":["Fighter","Assassin"],"i":81},
+{"k":"Mel","n":"Mel","t":"Ruhun Yansıması","r":["Mage","Support"],"i":82},
+{"k":"Milio","n":"Milio","t":"Alevin Şefkati","r":["Support","Mage"],"i":83},
+{"k":"MissFortune","n":"Miss Fortune","t":"Ödül Avcısı","r":["Marksman","Mage"],"i":84},
+{"k":"Mordekaiser","n":"Mordekaiser","t":"Demir Hortlak","r":["Fighter","Mage"],"i":85},
+{"k":"Morgana","n":"Morgana","t":"Istırabın Kanatları","r":["Support","Mage"],"i":86},
+{"k":"Naafiri","n":"Naafiri","t":"Yüz Çeneli Tazı","r":["Assassin","Fighter"],"i":87},
+{"k":"Nami","n":"Nami","t":"Dalga Çağıran","r":["Support","Mage"],"i":88},
+{"k":"Nasus","n":"Nasus","t":"Kumların Efendisi","r":["Fighter","Tank"],"i":89},
+{"k":"Nautilus","n":"Nautilus","t":"Derinliklerin Devi","r":["Tank","Support"],"i":90},
+{"k":"Neeko","n":"Neeko","t":"Meraklı Bukalemun","r":["Mage","Support"],"i":91},
+{"k":"Nidalee","n":"Nidalee","t":"Yabani Avcı","r":["Assassin","Mage"],"i":92},
+{"k":"Nilah","n":"Nilah","t":"Dizginsiz Mutluluk","r":["Fighter","Assassin"],"i":93},
+{"k":"Nocturne","n":"Nocturne","t":"Ebedi Kâbus","r":["Fighter","Assassin"],"i":94},
+{"k":"Nunu","n":"Nunu ve Willump","t":"Ayrılmaz İkili","r":["Tank","Mage"],"i":95},
+{"k":"Olaf","n":"Olaf","t":"Başıbozuk","r":["Fighter","Tank"],"i":96},
+{"k":"Orianna","n":"Orianna","t":"Mekanik Kız","r":["Mage","Support"],"i":97},
+{"k":"Ornn","n":"Ornn","t":"Dağın Kalbindeki Ateş","r":["Tank"],"i":98},
+{"k":"Pantheon","n":"Pantheon","t":"Eğilmez Mızrak","r":["Fighter","Assassin"],"i":99},
+{"k":"Poppy","n":"Poppy","t":"Çekicin Muhafızı","r":["Tank","Fighter"],"i":100},
+{"k":"Pyke","n":"Pyke","t":"Kanlırıhtım'ın Öcü","r":["Support","Assassin"],"i":101},
+{"k":"Qiyana","n":"Qiyana","t":"Elementlerin İmparatoriçesi","r":["Assassin"],"i":102},
+{"k":"Quinn","n":"Quinn","t":"Demacia'nın Kanatları ","r":["Marksman","Assassin"],"i":103},
+{"k":"Rakan","n":"Rakan","t":"Gönülçelen","r":["Support"],"i":104},
+{"k":"Rammus","n":"Rammus","t":"Zırhlı Armadillo","r":["Tank"],"i":105},
+{"k":"RekSai","n":"Rek'Sai","t":"Yeraltındaki Dehşet","r":["Fighter","Tank"],"i":106},
+{"k":"Rell","n":"Rell","t":"Demir İrade","r":["Tank","Support"],"i":107},
+{"k":"Renata","n":"Renata Glasc","t":"Kimya Baronesi","r":["Support","Mage"],"i":108},
+{"k":"Renekton","n":"Renekton","t":"Kumların Kasabı","r":["Fighter","Tank"],"i":109},
+{"k":"Rengar","n":"Rengar","t":"Gölge Avcı","r":["Assassin","Fighter"],"i":110},
+{"k":"Riven","n":"Riven","t":"Sürgün","r":["Fighter","Assassin"],"i":111},
+{"k":"Rumble","n":"Rumble","t":"Mekanize Bela","r":["Fighter","Mage"],"i":112},
+{"k":"Ryze","n":"Ryze","t":"Rün Büyücüsü","r":["Mage"],"i":113},
+{"k":"Samira","n":"Samira","t":"Çöl Gülü","r":["Marksman","Assassin"],"i":114},
+{"k":"Sejuani","n":"Sejuani","t":"Kuzeyin Hiddeti","r":["Tank"],"i":115},
+{"k":"Senna","n":"Senna","t":"Arındırıcı","r":["Support","Marksman"],"i":116},
+{"k":"Seraphine","n":"Seraphine","t":"Yükselen Yıldız","r":["Support","Mage"],"i":117},
+{"k":"Sett","n":"Sett","t":"Patron","r":["Fighter","Tank"],"i":118},
+{"k":"Shaco","n":"Shaco","t":"İblis Soytarı","r":["Assassin"],"i":119},
+{"k":"Shen","n":"Shen","t":"Alacakaranlığın Gözü","r":["Tank"],"i":120},
+{"k":"Shyvana","n":"Shyvana","t":"Ejder Kanı","r":["Fighter","Tank"],"i":121},
+{"k":"Singed","n":"Singed","t":"Deli Kimyager","r":["Tank","Mage"],"i":122},
+{"k":"Sion","n":"Sion","t":"Ölü Dev","r":["Tank","Fighter"],"i":123},
+{"k":"Sivir","n":"Sivir","t":"Savaş Hanımı","r":["Marksman"],"i":124},
+{"k":"Skarner","n":"Skarner","t":"Ezeli Hükümdar","r":["Tank","Fighter"],"i":125},
+{"k":"Smolder","n":"Smolder","t":"Yavru Alev","r":["Marksman","Mage"],"i":126},
+{"k":"Sona","n":"Sona","t":"Müzik Dehası","r":["Support","Mage"],"i":127},
+{"k":"Soraka","n":"Soraka","t":"Yıldız Çocuk","r":["Support","Mage"],"i":128},
+{"k":"Swain","n":"Swain","t":"Yüce Noxus Generali","r":["Mage","Support"],"i":129},
+{"k":"Sylas","n":"Sylas","t":"İsyanın Zinciri","r":["Mage","Assassin"],"i":130},
+{"k":"Syndra","n":"Syndra","t":"Gücün Karanlık Yüzü","r":["Mage"],"i":131},
+{"k":"TahmKench","n":"Tahm Kench","t":"Nehrin Kralı","r":["Tank","Support"],"i":132},
+{"k":"Taliyah","n":"Taliyah","t":"Taşların Dokuyucusu","r":["Mage","Support"],"i":133},
+{"k":"Talon","n":"Talon","t":"Bıçağın Gölgesi","r":["Assassin"],"i":134},
+{"k":"Taric","n":"Taric","t":"Valoran'ın Koruyucusu","r":["Support","Tank"],"i":135},
+{"k":"Teemo","n":"Teemo","t":"Çevik İzci","r":["Marksman","Mage"],"i":136},
+{"k":"Thresh","n":"Thresh","t":"Zincirli Gardiyan","r":["Support","Tank"],"i":137},
+{"k":"Tristana","n":"Tristana","t":"Yaman Topçu","r":["Marksman","Assassin"],"i":138},
+{"k":"Trundle","n":"Trundle","t":"Trol Kralı","r":["Fighter","Tank"],"i":139},
+{"k":"Tryndamere","n":"Tryndamere","t":"Barbar Kral","r":["Fighter","Assassin"],"i":140},
+{"k":"TwistedFate","n":"Twisted Fate","t":"İskambil Ustası","r":["Mage","Marksman"],"i":141},
+{"k":"Twitch","n":"Twitch","t":"Veba Getiren","r":["Marksman","Assassin"],"i":142},
+{"k":"Udyr","n":"Udyr","t":"Ruh Gezgini","r":["Fighter","Tank"],"i":143},
+{"k":"Urgot","n":"Urgot","t":"Dehşet Makinesi","r":["Fighter","Tank"],"i":144},
+{"k":"Varus","n":"Varus","t":"İntikam Oku","r":["Marksman","Mage"],"i":145},
+{"k":"Vayne","n":"Vayne","t":"Gece Avcısı","r":["Marksman","Assassin"],"i":146},
+{"k":"Veigar","n":"Veigar","t":"Kötülüğün Minik Efendisi","r":["Mage"],"i":147},
+{"k":"Velkoz","n":"Vel'Koz","t":"Hiçlik'in Gözü","r":["Mage","Support"],"i":148},
+{"k":"Vex","n":"Vex","t":"Kasvetperver","r":["Mage"],"i":149},
+{"k":"Vi","n":"Vi","t":"Piltover Fedaisi","r":["Fighter","Assassin"],"i":150},
+{"k":"Viego","n":"Viego","t":"Mahvolmuş Kral","r":["Fighter","Assassin"],"i":151},
+{"k":"Viktor","n":"Viktor","t":"Sihrin Elçisi","r":["Mage"],"i":152},
+{"k":"Vladimir","n":"Vladimir","t":"Kızıl Ölüm","r":["Mage","Fighter"],"i":153},
+{"k":"Volibear","n":"Volibear","t":"Ebedi Fırtına","r":["Fighter","Tank"],"i":154},
+{"k":"Warwick","n":"Warwick","t":"Zaun'un Kafes Kaçkını Belası","r":["Fighter","Tank"],"i":155},
+{"k":"MonkeyKing","n":"Wukong","t":"Maymun Kral","r":["Fighter","Tank"],"i":156},
+{"k":"Xayah","n":"Xayah","t":"Asi","r":["Marksman"],"i":157},
+{"k":"Xerath","n":"Xerath","t":"Yüksek Büyücü","r":["Mage","Support"],"i":158},
+{"k":"XinZhao","n":"Xin Zhao","t":"Demacia'nın Hizmetkârı","r":["Fighter","Tank"],"i":159},
+{"k":"Yasuo","n":"Yasuo","t":"Günahkâr Kılıç","r":["Fighter","Assassin"],"i":160},
+{"k":"Yone","n":"Yone","t":"Unutulmayan Kılıç","r":["Fighter","Assassin"],"i":161},
+{"k":"Yorick","n":"Yorick","t":"Ruhların Çobanı","r":["Fighter","Tank"],"i":162},
+{"k":"Yunara","n":"Yunara","t":"Yıkılmaz İtikat","r":["Marksman"],"i":163},
+{"k":"Yuumi","n":"Yuumi","t":"Sihirli Kedi","r":["Support","Mage"],"i":164},
+{"k":"Zaahen","n":"Zaahen","t":"Daimi","r":["Fighter"],"i":165},
+{"k":"Zac","n":"Zac","t":"Gizli Silah","r":["Tank","Fighter"],"i":166},
+{"k":"Zed","n":"Zed","t":"Gölgelerin Efendisi","r":["Assassin"],"i":167},
+{"k":"Zeri","n":"Zeri","t":"Zaun'un Kıvılcımı","r":["Marksman"],"i":168},
+{"k":"Ziggs","n":"Ziggs","t":"Sihirmayın Uzmanı","r":["Mage"],"i":169},
+{"k":"Zilean","n":"Zilean","t":"Zaman Bekçisi","r":["Support","Mage"],"i":170},
+{"k":"Zoe","n":"Zoe","t":"Alacakaranlığın Sureti","r":["Mage"],"i":171},
+{"k":"Zyra","n":"Zyra","t":"Dikenli Cazibe","r":["Mage","Support"],"i":172}]};
+const L = DATA.list, COLS = DATA.cols, TOTAL = L.length;
+const BY = Object.fromEntries(L.map(c => [c.k, c]));
+const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const ROLE = {Fighter:"Dövüşçü",Tank:"Tank",Mage:"Büyücü",Assassin:"Suikastçı",Marksman:"Nişancı",Support:"Destek"};
+const LS_LOCAL = "azTur.local.v1", LS_CACHE = "azTur.cache.v1", NO_CLOUD = "azTur.noCloud.v1";
+let isOwner = false, uidNow = null;
+
+const $ = id => document.getElementById(id);
+const norm = s => String(s).replace(/[İı]/g, "i").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+L.forEach((c, n) => { c.pos = n + 1; c.letter = norm(c.n)[0].toUpperCase(); c.q = norm(c.n) + " " + norm(c.t) + " " + c.k.toLowerCase(); });
+const groups = LETTERS.map(l => ({ l, champs: L.filter(c => c.letter === l) }));
+const dateFmt = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+
+function lsGet(k) { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function clean(k, v) {
+  if (!BY[k] || !v || (v.r !== "W" && v.r !== "L")) return null;
+  return { r: v.r, at: Number.isFinite(v.at) ? v.at : 0, note: typeof v.note === "string" ? v.note.slice(0, 500) : "" };
+}
+function cleanMap(o) { const m = {}; if (o && typeof o === "object") for (const k in o) { const v = clean(k, o[k]); if (v) m[k] = v; } return m; }
+
+function setPt(node, c) { node.style.setProperty("--c", c.i % COLS); node.style.setProperty("--r", Math.floor(c.i / COLS)); }
+function fillRoles(ul, c) { ul.replaceChildren(...c.r.map(r => { const li = document.createElement("li"); li.textContent = ROLE[r] || r; return li; })); }
+
+/* ---------- state ---------- */
+let map = cleanMap(lsGet(LS_CACHE) || lsGet(LS_LOCAL));
+let mode = "loading";       // loading | cloud | local
+let col = null;
+let nextC = null;
+let undo = null;
+let q = "", rawQ = "", filter = "all";
+
+/* ---------- build static DOM once ---------- */
+const tileEls = {}, rowEls = {}, railEls = {};
+const ledger = $("ledger");
+for (const g of groups) {
+  const sec = document.createElement("section");
+  sec.className = "row"; sec.id = "harf-" + g.l;
+  const h = document.createElement("h2"); h.className = "sr"; h.textContent = g.l + " harfi";
+  const head = document.createElement("div"); head.className = "row-head";
+  const gl = document.createElement("span"); gl.className = "glyph"; gl.setAttribute("aria-hidden", "true"); gl.textContent = g.l;
+  const ct = document.createElement("span"); ct.className = "count";
+  head.append(gl, ct);
+  const tiles = document.createElement("div"); tiles.className = "tiles";
+  for (const c of g.champs) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "tile"; b.title = c.n + " · " + c.t;
+    const p = document.createElement("span"); p.className = "pt"; setPt(p, c);
+    const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = c.n;
+    const bd = document.createElement("span"); bd.className = "badge"; bd.setAttribute("aria-hidden", "true");
+    b.append(p, nm, bd);
+    b.addEventListener("click", () => openDlg(c.k));
+    tiles.append(b);
+    tileEls[c.k] = { b, bd };
+  }
+  sec.append(h, head, tiles);
+  ledger.append(sec);
+  rowEls[g.l] = { sec, gl, ct };
+
+  const rb = document.createElement("button");
+  rb.type = "button"; rb.className = "rl"; rb.textContent = g.l;
+  rb.addEventListener("click", () => jump(g.l));
+  $("letters").append(rb);
+  railEls[g.l] = rb;
+}
+// letter boundaries on the progress bar
+{ let acc = 0; for (const g of groups.slice(0, -1)) { acc += g.champs.length; const t = document.createElement("span"); t.className = "tick"; t.style.left = (acc / TOTAL * 100) + "%"; $("bar").append(t); } }
+$("totalN").textContent = TOTAL; $("totalTop").textContent = TOTAL; $("bar").setAttribute("aria-valuemax", TOTAL);
+
+const rail = $("rail");
+const setRailH = () => document.documentElement.style.setProperty("--rail-h", rail.offsetHeight + "px");
+if (window.ResizeObserver) new ResizeObserver(setRailH).observe(rail); setRailH();
+
+/* ---------- render ---------- */
+function render() {
+  let w = 0, l = 0;
+  for (const k in map) map[k].r === "W" ? w++ : l++;
+  const n = w + l;
+  nextC = L.find(c => !map[c.k]) || null;
+
+  for (const c of L) {
+    const { b, bd } = tileEls[c.k], e = map[c.k];
+    b.classList.toggle("done", !!e);
+    b.classList.toggle("next", nextC === c);
+    b.dataset.r = e ? e.r : "";
+    bd.textContent = e ? (e.r === "W" ? "G" : "M") : "";
+    b.setAttribute("aria-label", c.n + (e ? (e.r === "W" ? ", kazanıldı" : ", kaybedildi") : nextC === c ? ", sıradaki" : ", oynanmadı"));
+  }
+  for (const g of groups) {
+    const d = g.champs.filter(c => map[c.k]).length, tot = g.champs.length, p = (d / tot * 100).toFixed(1) + "%";
+    const r = rowEls[g.l];
+    r.gl.style.setProperty("--p", p);
+    r.ct.textContent = d + " / " + tot;
+    r.sec.classList.toggle("full", d === tot);
+    const rb = railEls[g.l];
+    rb.style.setProperty("--p", p);
+    rb.classList.toggle("full", tot > 0 && d === tot);
+    rb.classList.toggle("cur", !!nextC && nextC.letter === g.l);
+    rb.setAttribute("aria-label", g.l + " harfi, " + d + " / " + tot);
+  }
+
+  // next card
+  $("nextBody").hidden = $("nextActions").hidden = !nextC;
+  $("doneMsg").hidden = !!nextC;
+  if (nextC) {
+    $("nextLabel").innerHTML = "";
+    $("nextLabel").append("Sıradaki · ", Object.assign(document.createElement("b"), { textContent: nextC.pos + " / " + TOTAL }), " · " + nextC.letter + " harfi");
+    setPt($("nextPt"), nextC);
+    $("nextPt").setAttribute("aria-label", nextC.n);
+    $("nextName").textContent = nextC.n;
+    $("nextTitle").textContent = nextC.t;
+    fillRoles($("nextRoles"), nextC);
+  } else {
+    $("nextLabel").textContent = "A'dan Z'ye";
+    $("doneText").textContent = TOTAL + " şampiyonun hepsini oynadın: " + w + " galibiyet, " + l + " mağlubiyet.";
+  }
+  const busy = mode === "loading";
+  $("btnWin").disabled = $("btnLoss").disabled = busy;
+
+  // score
+  $("doneN").textContent = n;
+  $("pct").textContent = "%" + Math.round(n / TOTAL * 100);
+  $("barFill").style.width = (n / TOTAL * 100) + "%";
+  $("bar").setAttribute("aria-valuenow", n);
+  $("wN").textContent = w; $("lN").textContent = l;
+  $("wr").textContent = n ? "%" + Math.round(w / n * 100) : "–";
+  const hist = Object.entries(map).sort((a, b) => a[1].at - b[1].at);
+  let s = 0; const last = hist.length ? hist[hist.length - 1][1].r : null;
+  for (let i = hist.length - 1; i >= 0 && hist[i][1].r === last; i--) s++;
+  $("streak").textContent = last ? s + (last === "W" ? "G" : "M") : "–";
+  $("streak").className = last === "W" ? "w" : last === "L" ? "l" : "";
+  $("streak").title = last ? "Üst üste " + s + (last === "W" ? " galibiyet" : " mağlubiyet") : "";
+  $("cLeft").textContent = TOTAL - n; $("cDone").textContent = n;
+
+  const recent = hist.slice(-6).reverse();
+  $("recentNone").hidden = recent.length > 0;
+  $("recent").replaceChildren(...recent.map(([k, e]) => {
+    const c = BY[k], li = document.createElement("li"), b = document.createElement("button");
+    b.type = "button"; b.title = dateFmt.format(e.at);
+    const p = document.createElement("span"); p.className = "pt"; setPt(p, c);
+    const nm = document.createElement("span"); nm.textContent = c.n;
+    const r = document.createElement("span"); r.className = "res"; r.dataset.r = e.r; r.textContent = e.r === "W" ? "G" : "M";
+    r.setAttribute("aria-label", e.r === "W" ? "galibiyet" : "mağlubiyet");
+    b.append(p, nm, r); b.addEventListener("click", () => openDlg(k));
+    li.append(b); return li;
+  }));
+
+  applyFilter();
+}
+
+function applyFilter() {
+  let any = 0;
+  for (const g of groups) {
+    let vis = 0;
+    for (const c of g.champs) {
+      const d = !!map[c.k];
+      const ok = (!q || c.q.includes(q)) && (filter === "all" || (filter === "left" ? !d : d));
+      tileEls[c.k].b.hidden = !ok; if (ok) vis++;
+    }
+    rowEls[g.l].sec.hidden = vis === 0; any += vis;
+  }
+  const em = $("empty");
+  em.hidden = any > 0;
+  if (!any) em.textContent = q ? "“" + rawQ + "” ile eşleşen şampiyon yok." : filter === "left" ? "Oynanmamış şampiyon kalmadı." : "Henüz oynanan şampiyon yok. Sıradaki kartından ilk maçını kaydet.";
+}
+
+function jump(letter) {
+  if (rowEls[letter].sec.hidden) { q = rawQ = ""; $("ara").value = ""; filter = "all"; $("fAll").checked = true; applyFilter(); }
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  rowEls[letter].sec.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+}
+
+/* ---------- actions ---------- */
+function guard() { if (mode === "loading") { toast("Kayıt yükleniyor, birkaç saniye sonra tekrar dene."); return false; } return true; }
+function record(k, r, note) {
+  if (!guard()) return;
+  const prev = map[k] ? { ...map[k] } : null;
+  const entry = { r, at: prev ? prev.at : Date.now(), note: note != null ? note : (prev ? prev.note : "") };
+  apply(k, entry, prev, BY[k].n + ": " + (r === "W" ? "galibiyet" : "mağlubiyet") + " kaydedildi");
+}
+function clearK(k) {
+  if (!guard() || !map[k]) return;
+  apply(k, null, { ...map[k] }, BY[k].n + " oynanmadı olarak işaretlendi");
+}
+function apply(k, entry, prev, msg) {
+  map = { ...map };
+  if (entry) map[k] = entry; else delete map[k];
+  render();
+  persist(k, entry);
+  if (msg) { undo = { k, prev }; $("undoText").textContent = msg; $("undo").hidden = false; }
+}
+$("btnUndo").addEventListener("click", () => {
+  if (!undo || !guard()) return;
+  const { k, prev } = undo; undo = null; $("undo").hidden = true;
+  apply(k, prev, null, null); toast("Geri alındı");
+});
+$("btnWin").addEventListener("click", () => nextC && record(nextC.k, "W"));
+$("btnLoss").addEventListener("click", () => nextC && record(nextC.k, "L"));
+$("btnNote").addEventListener("click", () => nextC && openDlg(nextC.k));
+$("nextPt").addEventListener("click", () => nextC && openDlg(nextC.k));
+$("nextName").addEventListener("click", () => nextC && openDlg(nextC.k));
+
+$("ara").addEventListener("input", e => { rawQ = e.target.value.trim(); q = norm(rawQ); applyFilter(); });
+document.querySelectorAll('input[name="filtre"]').forEach(i => i.addEventListener("change", () => { filter = i.value; applyFilter(); }));
+
+/* ---------- dialog ---------- */
+const dlg = $("dlg"); let dk = null;
+function openDlg(k) {
+  dk = k; const c = BY[k], e = map[k];
+  setPt($("dPt"), c);
+  $("dName").textContent = c.n; $("dTitle").textContent = c.t; fillRoles($("dRoles"), c);
+  const st = $("dStatus");
+  st.dataset.r = e ? e.r : "";
+  st.textContent = c.pos + ". şampiyon · " + (e ? (e.r === "W" ? "Kazandın" : "Kaybettin") + " · " + dateFmt.format(e.at) : nextC === c ? "Sıradaki, henüz oynanmadı" : "Henüz oynanmadı");
+  $("dNote").value = e ? e.note : "";
+  $("dWin").setAttribute("aria-pressed", String(!!e && e.r === "W"));
+  $("dLoss").setAttribute("aria-pressed", String(!!e && e.r === "L"));
+  $("dClear").hidden = $("dSave").hidden = !e;
+  if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+}
+function closeDlg() { if (typeof dlg.close === "function") dlg.close(); else dlg.removeAttribute("open"); }
+$("dClose").addEventListener("click", closeDlg);
+dlg.addEventListener("click", e => { if (e.target === dlg) closeDlg(); });
+$("dWin").addEventListener("click", () => { record(dk, "W", $("dNote").value.trim()); closeDlg(); });
+$("dLoss").addEventListener("click", () => { record(dk, "L", $("dNote").value.trim()); closeDlg(); });
+$("dClear").addEventListener("click", () => { clearK(dk); closeDlg(); });
+$("dSave").addEventListener("click", () => {
+  if (!guard() || !map[dk]) return;
+  const note = $("dNote").value.trim();
+  if (note !== map[dk].note) { apply(dk, { ...map[dk], note }, null, null); toast("Not kaydedildi"); }
+  closeDlg();
+});
+
+/* ---------- toast ---------- */
+let toastT = null;
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3200); }
+
+/* ---------- storage: Claude account (db) with browser fallback ---------- */
+const SAVE = {
+  loading: "Kayıt yükleniyor…",
+  cloud: "Hesabına kayıtlı · her cihazda aynı",
+  stale: "Kayda ulaşılamıyor · ilerleme eski olabilir",
+  local: "Yalnızca bu tarayıcıda kayıtlı",
+  error: "Kayıt bağlantısı koptu · sayfayı yeniden aç"
+};
+function setSave(s) { $("save").dataset.state = s; $("saveText").textContent = SAVE[s]; bkMode(); }
+
+const chains = {}, seqs = {};
+function persist(k, entry) {
+  const seq = seqs[k] = (seqs[k] || 0) + 1;
+  if (mode === "local") { lsSet(LS_LOCAL, map); return; }
+  if (!col) return;
+  const ref = col.doc(k);
+  const body = entry ? { r: entry.r, at: entry.at, note: entry.note || "" } : null;
+  const op = () => body ? ref.set(body) : ref.delete();
+  chains[k] = (chains[k] || Promise.resolve())
+    .then(() => op().catch(e => (e && e.code === "unavailable") ? sleep(500 + Math.random() * 1000).then(op) : Promise.reject(e)))
+    .catch(e => {
+      const c = e && e.code;
+      if (c === "invalid_argument" && !isOwner) { toLocal(k, entry, seq); return; }
+      toast(c === "quota_exceeded" ? "Kaydedilemedi: kayıt alanı dolu."
+          : "Kaydedilemedi. Bağlantını kontrol edip tekrar dene.");
+    });
+}
+
+function goLocal() { mode = "local"; col = null; map = cleanMap(lsGet(LS_LOCAL)); setSave("local"); render(); }
+
+// A visitor whose access does not allow saving to their account (e.g. a friend the
+// page was shared with) keeps their own run in this browser instead.
+function toLocal(k, entry, seq) {
+  if (mode !== "local") {
+    mode = "local"; col = null;
+    if (unsub) { try { unsub(); } catch (e) {} unsub = null; }
+    if (uidNow) lsSet(NO_CLOUD, uidNow);
+    lsDel(LS_CACHE);
+    map = cleanMap(lsGet(LS_LOCAL));
+    setSave("local");
+    toast("Bu sayfada hesabına kayıt yapılamıyor; ilerlemen bu tarayıcıda saklanacak.");
+  }
+  if (k && seq === seqs[k]) { map = { ...map }; if (entry) map[k] = entry; else delete map[k]; }
+  lsSet(LS_LOCAL, map);
+  render();
+}
+
+let confirmed = false, retries = 0, unsub = null;
+function subscribe() {
+  const timer = setTimeout(() => { if (!confirmed && mode === "cloud") setSave("stale"); }, 10000);
+  unsub = col.onSnapshot(snap => {
+    if (mode !== "cloud") return;
+    const m = {};
+    for (const d of snap.docs) { if (!d.exists) continue; const v = clean(d.id, d.data()); if (v) m[d.id] = v; }
+    map = m;
+    if (!snap.metadata.fromCache) {
+      clearTimeout(timer); setSave("cloud"); lsSet(LS_CACHE, m);
+      if (!confirmed) { confirmed = true; migrateLocal(snap.empty); }
+    }
+    render();
+  }, err => {
+    clearTimeout(timer);
+    if (mode !== "cloud") return;
+    if (err && err.code === "unavailable" && retries < 3) { retries++; setSave("stale"); setTimeout(subscribe, 3000 * retries); return; }
+    setSave("error");
+  });
+}
+
+async function migrateLocal(cloudEmpty) {
+  const local = cleanMap(lsGet(LS_LOCAL)), keys = Object.keys(local);
+  if (!keys.length || !cloudEmpty) return;
+  try {
+    for (const k of keys) await col.doc(k).set(local[k]);
+    lsDel(LS_LOCAL);
+    toast("Bu tarayıcıdaki " + keys.length + " kayıt hesabına taşındı.");
+  } catch (e) {
+    if (e && e.code === "invalid_argument" && !isOwner) toLocal();
+    else toast("Bu tarayıcıdaki kayıtlar hesabına taşınamadı.");
+  }
+}
+
+async function initStore() {
+  let db = null, user = null, uid = null;
+  if (window.claude && typeof window.claude.use === "function") {
+    try { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch (e) {}
+    if (user) { try { uid = await user.id(); } catch (e) {} }
+  }
+  if (!db || !uid) { goLocal(); return; }
+  uidNow = uid;
+  try { isOwner = !!(await user.isOwner()); } catch (e) {}
+  if (!isOwner) {
+    if (lsGet(NO_CLOUD) === uid) { goLocal(); return; }
+    let canWrite = null;
+    try { canWrite = await user.can("data.write"); } catch (e) {}
+    if (canWrite === false) { goLocal(); return; }
+  }
+  try { col =db.collection("data/users/" + uid); } catch (e) { goLocal(); return; }
+  mode = "cloud"; render();
+  subscribe();
+}
+
+/* ---------- backup / transfer ---------- */
+// Accepts this page's backups, a raw saved map, and what the old page kept in the
+// browser (keys azTur.cache.v1 = account copy, azTur.local.v1 = browser-only run).
+const LS_IMPORT = "azTur.lastImport.v1";
+const BK_INFO = $("bkInfo").textContent;
+function bkMode() {
+  const i = $("bkInfo");
+  if (mode === "local") { i.className = "warn"; i.textContent = "İlerlemen yalnızca bu tarayıcıda duruyor; tarayıcı verilerini temizlersen kaybolur. Ara sıra yedek al. " + BK_INFO; }
+  else { i.className = ""; i.textContent = BK_INFO; }
+}
+function backupJSON() { return JSON.stringify({ app: "azTur", v: 1, savedAt: Date.now(), data: map }); }
+
+function parseBackup(txt) {
+  let o;
+  try { o = JSON.parse(String(txt).replace(/^﻿/, "").trim()); } catch (e) { return null; }
+  if (typeof o === "string") { try { o = JSON.parse(o); } catch (e) { return null; } }
+  if (!o || typeof o !== "object" || Array.isArray(o)) return null;
+  const unwrap = v => { if (typeof v === "string") { try { v = JSON.parse(v); } catch (e) { return null; } } return v && typeof v === "object" ? v : null; };
+  let parts;
+  if (o.data && typeof o.data === "object") parts = [o.data];
+  else if ("azTur.cache.v1" in o || "azTur.local.v1" in o) parts = [unwrap(o["azTur.cache.v1"]), unwrap(o["azTur.local.v1"])];
+  else if ("cache" in o || "local" in o) parts = [unwrap(o.cache), unwrap(o.local)];
+  else parts = [o];
+  const out = {};
+  for (const p of parts) { if (!p) continue; const c = cleanMap(p); for (const k in c) if (!out[k]) out[k] = c[k]; }
+  return out;
+}
+function mergeInto(base, inc, over) {
+  const r = { next: { ...base }, changed: [], add: 0, upd: 0, same: 0, kept: 0 };
+  for (const k in inc) {
+    const a = base[k], b = inc[k];
+    if (!a) { r.next[k] = b; r.changed.push(k); r.add++; }
+    else if (a.r === b.r && a.at === b.at && a.note === b.note) r.same++;
+    else if (over) { r.next[k] = b; r.changed.push(k); r.upd++; }
+    else r.kept++;
+  }
+  return r;
+}
+async function setWithRetry(k, v) {
+  const op = () => col.doc(k).set({ r: v.r, at: v.at, note: v.note || "" });
+  try { await op(); } catch (e) { if (e && e.code === "unavailable") { await sleep(800 + Math.random() * 800); await op(); } else throw e; }
+}
+
+let importing = false;
+async function doImport() {
+  if (importing || !guard()) return;
+  const msg = $("impMsg"), say = (ok, t) => { msg.dataset.ok = ok; msg.textContent = t; };
+  const inc = parseBackup($("impText").value);
+  if (!inc) { say("0", "Bu metin okunamadı. Yedeğin tamamını kopyalayıp yapıştırdığından emin ol."); return; }
+  if (!Object.keys(inc).length) { say("0", "Yedekte şampiyon kaydı bulunamadı."); return; }
+  lsSet(LS_IMPORT, inc); // safety copy of what was pasted, in this browser
+  const over = $("impOver").checked;
+  let r = mergeInto(map, inc, over);
+  if (!r.changed.length) { say("1", "Eklenecek yeni kayıt yok" + (r.same ? " · " + r.same + " kayıt zaten aynı" : "") + (r.kept ? " · " + r.kept + " kayıt sende zaten olduğu için korundu" : "") + "."); return; }
+  importing = true; $("btnImp").disabled = true;
+  undo = null; $("undo").hidden = true;
+  map = r.next; render();
+  let failed = 0;
+  try {
+    if (mode === "cloud" && col) {
+      let i = 0;
+      for (const k of r.changed) {
+        say("", "Aktarılıyor… " + i + " / " + r.changed.length);
+        try { await setWithRetry(k, r.next[k]); }
+        catch (e) {
+          if (e && e.code === "invalid_argument" && !isOwner) {
+            toLocal();                       // cannot save to account here: keep the run in this browser
+            r = mergeInto(map, inc, over); map = r.next; lsSet(LS_LOCAL, map); render(); failed = 0; break;
+          }
+          failed++;
+        }
+        i++;
+      }
+    } else {
+      lsSet(LS_LOCAL, map);
+    }
+  } finally { importing = false; $("btnImp").disabled = false; }
+  const done = r.add + r.upd - failed;
+  say(failed ? "0" : "1", done + " kayıt aktarıldı" + (r.upd ? " (" + r.upd + " tanesi güncellendi)" : "") + (r.kept ? " · " + r.kept + " kayıt sende zaten olduğu için korundu" : "") + (failed ? " · " + failed + " kayıt kaydedilemedi, aynı metinle tekrar “Kayıtları aktar”a bas." : "."));
+  if (!failed) toast("Aktarma tamamlandı: " + done + " kayıt.");
+}
+
+$("btnImp").addEventListener("click", doImport);
+$("btnImpOpen").addEventListener("click", () => {
+  const p = $("imp"), open = p.hidden;
+  p.hidden = !open; $("btnImpOpen").setAttribute("aria-expanded", String(open));
+  if (open) $("impText").focus();
+});
+$("impFile").addEventListener("change", e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { $("impText").value = String(rd.result || ""); $("impMsg").textContent = ""; };
+  rd.readAsText(f);
+});
+$("btnCopy").addEventListener("click", async () => {
+  if (!guard()) return;
+  const txt = backupJSON(), ta = $("expText"), n = Object.keys(map).length;
+  ta.value = txt; ta.hidden = false;
+  try { await navigator.clipboard.writeText(txt); toast("Yedek kopyalandı (" + n + " kayıt). Güvenli bir yere yapıştır."); }
+  catch (e) { ta.focus(); ta.select(); toast("Otomatik kopyalanamadı; aşağıdaki metni seçip kopyala."); }
+});
+let dl = null;
+(async () => {
+  try { if (window.claude && typeof window.claude.use === "function") dl = await window.claude.use("downloads"); } catch (e) {}
+  $("btnDl").hidden = !dl;
+})();
+$("btnDl").addEventListener("click", async () => {
+  if (!dl || !guard()) return;
+  const d = new Date(), p = x => String(x).padStart(2, "0");
+  const fn = "az-sampiyon-turu-yedek-" + d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + ".json";
+  try { await dl.save({ filename: fn, data: backupJSON() }); toast("Yedek dosyası kaydedildi."); }
+  catch (e) {
+    const c = e && e.code;
+    if (c === "declined") return;
+    if (c === "rate_limited") { toast("Biraz bekleyip tekrar dene."); return; }
+    $("btnDl").hidden = true; toast("Bu görünümde dosya kaydedilemiyor; “Yedeği kopyala”yı kullan.");
+  }
+});
+
+/* ---------- recovery from the browser's own files ---------- */
+// The old page kept a visitor's run in localStorage of its own frame origin; Chromium
+// browsers keep that in "<profile>/Local Storage/leveldb". Read it here, in the page only.
+/* Minimal read-only LevelDB reader for a Chromium "Local Storage/leveldb" folder.
+   Reads .log (write-ahead log) and .ldb/.sst (tables, snappy blocks); keeps the newest
+   version of every key; returns localStorage items as {sk, key, val, seq}. */
+function ldbVar(b, p) { let r = 0, s = 0, x; do { x = b[p.i++]; r += (x & 127) * 2 ** s; s += 7; } while (x & 128); return r; }
+function ldbU32(b, i) { return (b[i] | b[i + 1] << 8 | b[i + 2] << 16) + b[i + 3] * 16777216; }
+function ldbSnappy(src) {
+  const p = { i: 0 }, n = ldbVar(src, p), out = new Uint8Array(n); let o = 0;
+  while (p.i < src.length) {
+    const t = src[p.i++]; let len, off;
+    if ((t & 3) === 0) {
+      len = t >> 2;
+      if (len >= 60) { const k = len - 59; len = 0; for (let j = 0; j < k; j++) len += src[p.i++] * 2 ** (8 * j); }
+      len += 1; out.set(src.subarray(p.i, p.i + len), o); p.i += len; o += len; continue;
+    }
+    if ((t & 3) === 1) { len = ((t >> 2) & 7) + 4; off = ((t >> 5) << 8) | src[p.i++]; }
+    else if ((t & 3) === 2) { len = (t >> 2) + 1; off = src[p.i] | src[p.i + 1] << 8; p.i += 2; }
+    else { len = (t >> 2) + 1; off = ldbU32(src, p.i); p.i += 4; }
+    if (!off || off > o) throw new Error("snappy");
+    for (let j = 0; j < len; j++, o++) out[o] = out[o - off];
+  }
+  return out;
+}
+function ldbBlock(f, off, size) {
+  const raw = f.subarray(off, off + size), type = f[off + size];
+  if (type === 0) return raw;
+  if (type === 1) return ldbSnappy(raw);
+  throw new Error("compression " + type);
+}
+function ldbEntries(b, cb) { // block entries with prefix-compressed keys
+  const nr = ldbU32(b, b.length - 4), end = b.length - 4 * (nr + 1), p = { i: 0 };
+  let key = new Uint8Array(0);
+  while (p.i < end) {
+    const sh = ldbVar(b, p), ns = ldbVar(b, p), vl = ldbVar(b, p);
+    const k = new Uint8Array(sh + ns); k.set(key.subarray(0, sh)); k.set(b.subarray(p.i, p.i + ns), sh); p.i += ns;
+    key = k; cb(k, b.subarray(p.i, p.i + vl)); p.i += vl;
+  }
+}
+function ldbTable(f, put) {
+  if (f.length < 48) return;
+  const ft = f.subarray(f.length - 48), p = { i: 0 };
+  ldbVar(ft, p); ldbVar(ft, p); // metaindex
+  const io = ldbVar(ft, p), is = ldbVar(ft, p);
+  ldbEntries(ldbBlock(f, io, is), (k, v) => {
+    const q = { i: 0 }, o = ldbVar(v, q), s = ldbVar(v, q);
+    let blk; try { blk = ldbBlock(f, o, s); } catch (e) { return; }
+    ldbEntries(blk, (ik, val) => {
+      const n = ik.length - 8; if (n < 0) return;
+      const tag = ik[n] + ik[n + 1] * 256 + ik[n + 2] * 65536 + ik[n + 3] * 16777216 + (ik[n + 4] + ik[n + 5] * 256 + ik[n + 6] * 65536 + ik[n + 7] * 16777216) * 4294967296;
+      put(ik.subarray(0, n), tag % 256 === 1 ? val.slice() : null, Math.floor(tag / 256));
+    });
+  });
+}
+function ldbLog(f, put) {
+  const recs = []; let cur = null;
+  for (let blk = 0; blk < f.length; blk += 32768) {
+    let i = blk; const end = Math.min(blk + 32768, f.length);
+    while (i + 7 <= end) {
+      const len = f[i + 4] | f[i + 5] << 8, type = f[i + 6], d = f.subarray(i + 7, i + 7 + len);
+      i += 7 + len;
+      if (type === 0 && len === 0) break;
+      if (type === 1) recs.push(d);
+      else if (type === 2) cur = [d];
+      else if (type === 3 && cur) cur.push(d);
+      else if (type === 4 && cur) { cur.push(d); const t = new Uint8Array(cur.reduce((a, x) => a + x.length, 0)); let o = 0; for (const x of cur) { t.set(x, o); o += x.length; } recs.push(t); cur = null; }
+    }
+  }
+  for (const r of recs) {
+    if (r.length < 12) continue;
+    const seq = ldbU32(r, 0) + ldbU32(r, 4) * 4294967296, cnt = ldbU32(r, 8), p = { i: 12 };
+    try {
+      for (let j = 0; j < cnt && p.i < r.length; j++) {
+        const tag = r[p.i++], kl = ldbVar(r, p), k = r.subarray(p.i, p.i + kl); p.i += kl;
+        let v = null; if (tag === 1) { const vl = ldbVar(r, p); v = r.slice(p.i, p.i + vl); p.i += vl; }
+        put(k, v, seq + j);
+      }
+    } catch (e) {}
+  }
+}
+function ldbStr(b) { // Chromium localStorage string: 0 = UTF-16LE, 1 = Latin-1
+  if (!b || !b.length) return "";
+  const body = b.subarray(1);
+  if (b[0] === 0) return new TextDecoder("utf-16le").decode(body);
+  let s = ""; for (let i = 0; i < body.length; i += 8192) s += String.fromCharCode.apply(null, body.subarray(i, i + 8192));
+  return s;
+}
+// files: [{name, bytes: Uint8Array}]
+function ldbLocalStorage(files) {
+  const latest = new Map();
+  const put = (k, v, seq) => {
+    let id = ""; for (let i = 0; i < k.length; i++) id += String.fromCharCode(k[i]);
+    const o = latest.get(id); if (!o || seq >= o.seq) latest.set(id, { k: k.slice(), v, seq });
+  };
+  const errors = [];
+  for (const f of files) {
+    const n = f.name.toLowerCase();
+    try { if (n.endsWith(".log")) ldbLog(f.bytes, put); else if (n.endsWith(".ldb") || n.endsWith(".sst")) ldbTable(f.bytes, put); }
+    catch (e) { errors.push(f.name); }
+  }
+  const items = [];
+  for (const { k, v, seq } of latest.values()) {
+    if (!v || k[0] !== 95) continue;            // "_" + storageKey + 0x00 + scriptKey
+    const z = k.indexOf(0, 1); if (z < 0) continue;
+    let sk = ""; for (let i = 1; i < z; i++) sk += String.fromCharCode(k[i]);
+    items.push({ sk, key: ldbStr(k.subarray(z + 1)), val: ldbStr(v), seq });
+  }
+  return { items, errors };
+}
+
+const hostOf = sk => { const m = /https?:\/\/([^/^]+)/.exec(sk); return m ? m[1] : sk; };
+async function recover(list) {
+  const msg = $("recMsg"), say = (ok, t) => { msg.dataset.ok = ok; msg.textContent = t; };
+  const picked = Array.from(list || []).filter(f => /\.(log|ldb|sst)$/i.test(f.name));
+  if (!picked.length) { say("0", "Seçtiğin yerde tarayıcı veri dosyası yok (.log ya da .ldb). “leveldb” klasörünün kendisini seçtiğinden emin ol."); return; }
+  const total = picked.reduce((a, f) => a + f.size, 0);
+  if (total > 400 * 1024 * 1024) { say("0", "Klasör çok büyük görünüyor; doğru klasörü (Local Storage içindeki leveldb) seçtiğinden emin ol."); return; }
+  say("", "Okunuyor… (" + picked.length + " dosya)");
+  const files = [];
+  for (const f of picked) { try { files.push({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) }); } catch (e) {} }
+  let res;
+  try { res = ldbLocalStorage(files); } catch (e) { say("0", "Dosyalar okunamadı. Tarayıcıyı tamamen kapatıp klasörü yeniden kopyalamayı dene."); return; }
+  const groups = {};
+  for (const it of res.items) {
+    if (it.key !== "azTur.local.v1" && it.key !== "azTur.cache.v1") continue;
+    (groups[it.sk] = groups[it.sk] || {})[it.key] = it.val;
+  }
+  let srcs = Object.keys(groups).map(sk => ({ sk, host: hostOf(sk), map: parseBackup(JSON.stringify(groups[sk])) || {} }))
+    .filter(g => Object.keys(g.map).length);
+  if (srcs.some(g => /claudeusercontent/.test(g.sk))) srcs = srcs.filter(g => /claudeusercontent/.test(g.sk));
+  if (!srcs.length) { say("0", "Bu klasörde A–Z kaydı bulunamadı. Eski siteyi açtığın tarayıcının ve profilin klasörünü seçtiğinden emin ol (birden fazla profil varsa adresi chrome://version sayfasından al)."); return; }
+  srcs.sort((a, b) => Object.keys(b.map).length - Object.keys(a.map).length);
+  const all = {};
+  for (const g of srcs) for (const k in g.map) if (!all[k]) all[k] = g.map[k];
+  const n = Object.keys(all).length;
+  $("impText").value = JSON.stringify({ app: "azTur", v: 1, savedAt: Date.now(), data: all });
+  lsSet(LS_IMPORT, all);
+  $("imp").hidden = false; $("btnImpOpen").setAttribute("aria-expanded", "true");
+  $("impMsg").textContent = "";
+  say("1", n + " şampiyon kaydı bulundu" + (srcs.length > 1 ? " (" + srcs.length + " kaynaktan birleştirildi)" : "") + ". Aşağıdaki “Kayıtları aktar” düğmesine bas.");
+  $("btnImp").scrollIntoView({ block: "center" });
+}
+$("recDir").addEventListener("change", e => recover(e.target.files));
+$("recFiles").addEventListener("change", e => recover(e.target.files));
+$("btnRecOpen").addEventListener("click", () => {
+  const p = $("rec"), open = p.hidden;
+  p.hidden = !open; $("btnRecOpen").setAttribute("aria-expanded", String(open));
+});
+
+if (location.hash === "#yedek") { $("imp").hidden = false; $("btnImpOpen").setAttribute("aria-expanded", "true"); setTimeout(() => $("yedek").scrollIntoView({ block: "start" }), 300); }
+
+render();
+setSave("loading");
+initStore();
+})();
+</script>
+
+</body></html>
